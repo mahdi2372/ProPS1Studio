@@ -96,7 +96,7 @@ public sealed class SecretScanner : ISecretScanner
             new Regex(@"\bSG\.[A-Za-z0-9_\-]{22}\.[A-Za-z0-9_\-]{43}\b", RegexOptions.Compiled),
             SecretSeverity.High),
         new("aws-secret-key", "AWS secret access key",
-            new Regex(@"(?i)\baws_secret_access_key\s*[:=]\s*['\"]?(?<value>[A-Za-z0-9/+=]{40})",
+            new Regex(@"(?i)\baws_secret_access_key\s*[:=]\s*['""]?(?<value>[A-Za-z0-9/+=]{40})",
                 RegexOptions.Compiled), SecretSeverity.High),
         new("connection-string", "Connection string with credentials",
             new Regex(@"(?i)\b(?:Server|Data Source)\s*=\s*[^;]+;\s*(?:Password|Pwd)\s*=\s*(?<value>[^;'\s""`]{6,})",
