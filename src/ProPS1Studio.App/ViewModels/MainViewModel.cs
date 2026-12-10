@@ -29,6 +29,7 @@ public sealed class MainViewModel : ObservableObject
     public MainViewModel(AppServices services)
     {
         _services = services;
+        ApplyPresetCommand = new RelayCommand(ApplyPreset, () => !string.IsNullOrWhiteSpace(PresetSelection));
 
         Dashboard = new DashboardViewModel(services);
         Convert = new ConvertViewModel(services);
@@ -93,7 +94,7 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    public RelayCommand ApplyPresetCommand { get; } = new(ApplyPreset, () => !string.IsNullOrWhiteSpace(PresetSelection));
+    public RelayCommand ApplyPresetCommand { get; }
 
     private void ReloadPresets()
     {
