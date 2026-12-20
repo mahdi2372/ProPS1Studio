@@ -135,6 +135,7 @@ public class ScriptValidatorTests
     public void Validate_LegacyAnsiScript_IsValidAsAnsiLegacyWithWarning()
     {
         // 0xE9 is 'é' in Windows-1252 — invalid as UTF-8, so this is legacy ANSI text.
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         var content = Encoding.GetEncoding(1252).GetBytes("Write-Host 'café'\r\n");
         var path = CreateTempFile(".ps1", content);
         var result = ScriptValidator.Validate(path);

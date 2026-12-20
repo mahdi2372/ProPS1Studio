@@ -27,8 +27,9 @@ if (-not $SkipPublish) {
 if (-not (Test-Path (Join-Path $publishDir "ProPS1Studio.exe"))) { throw "ProPS1Studio.exe missing in $publishDir" }
 
 # Ship the CLI next to the app so both the portable zip and the installer include it.
+# A self-contained apphost needs its .dll/.runtimeconfig.json/.deps.json siblings, not just the exe.
 if (Test-Path (Join-Path $cliDir "props1-cli.exe")) {
-    Copy-Item (Join-Path $cliDir "props1-cli.exe") $publishDir -Force
+    Copy-Item (Join-Path $cliDir "props1-cli.*") $publishDir -Force
 }
 
 Write-Host "== Creating portable zip =="

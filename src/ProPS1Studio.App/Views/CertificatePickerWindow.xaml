@@ -32,7 +32,7 @@
                             <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" />
                             <TextBlock Text="  ·  valid until "
                                        Foreground="{StaticResource TextDimBrush}" />
-                            <TextBlock Text="{Binding NotAfter:StringFormat=yyyy-MM-dd}" />
+                            <TextBlock Text="{Binding NotAfter, StringFormat=yyyy-MM-dd}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
                             <TextBlock Text="Issuer: " Foreground="{StaticResource TextDimBrush}" />

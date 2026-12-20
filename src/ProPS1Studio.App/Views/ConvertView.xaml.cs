@@ -31,9 +31,17 @@ public partial class ConvertView
         DropOverlay.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private static List<string> GetDroppedFiles(IDataObject data)
+    {
+        return data.GetDataPresent(DataFormats.FileDrop) &&
+               data.GetData(DataFormats.FileDrop) is string[] files
+            ? files.ToList()
+            : new List<string>();
+    }
+
     private bool HasAcceptableFiles(DragEventArgs e)
     {
-        return e.Data.GetDataAsFileDropList()
+        return GetDroppedFiles(e.Data)
             .Any(path => string.Equals(Path.GetExtension(path), ".ps1", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -69,7 +77,7 @@ public partial class ConvertView
         e.Handled = true;
         SetDropActive(false);
 
-        var path = e.Data.GetDataAsFileDropList()
+        var path = GetDroppedFiles(e.Data)
             .FirstOrDefault(p => string.Equals(Path.GetExtension(p), ".ps1", StringComparison.OrdinalIgnoreCase));
         if (path is null || DataContext is not ProPS1Studio.App.ViewModels.ConvertViewModel vm)
         {

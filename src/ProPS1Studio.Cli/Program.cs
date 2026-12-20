@@ -90,7 +90,6 @@ internal static class Program
             }
 
             var dir = Path.GetDirectoryName(raw);
-            var pattern = string.IsNullOrWhiteSpace(dir) ? raw : Path.Combine(dir, Path.GetFileName(raw));
             foreach (var match in Directory.EnumerateFiles(string.IsNullOrWhiteSpace(dir) ? "." : dir, Path.GetFileName(raw)))
             {
                 result.Add(match);
@@ -181,7 +180,7 @@ internal static class Program
                 FileVersion = options.GetString("version"),
                 TimeoutSeconds = options.GetIntOrDefault("timeout", services.Settings.ConversionTimeoutSeconds),
                 EnableSecretScan = !options.GetBool("scan-off"),
-                SecretFindingsAreFatal = options.GetBoolOrDefault("secrets-fatal", true),
+                SecretFindingsAreFatal = options.GetBoolOrDefault("secrets-fatal", !options.GetBool("secrets-warn")),
                 SignAfterConversion = options.GetBoolOrDefault("sign", services.Settings.SignAfterConversion),
                 SignRequest = BuildSignRequest(options, services.Settings),
             };
@@ -318,7 +317,7 @@ internal static class Program
                 FileVersion = options.GetString("version"),
                 TimeoutSeconds = options.GetIntOrDefault("timeout", services.Settings.ConversionTimeoutSeconds),
                 EnableSecretScan = !options.GetBool("scan-off"),
-                SecretFindingsAreFatal = options.GetBoolOrDefault("secrets-fatal", true),
+                SecretFindingsAreFatal = options.GetBoolOrDefault("secrets-fatal", !options.GetBool("secrets-warn")),
                 SignAfterConversion = options.GetBoolOrDefault("sign", services.Settings.SignAfterConversion),
                 SignRequest = BuildSignRequest(options, services.Settings),
             };
@@ -407,8 +406,12 @@ internal static class Program
             if (options.GetBool("json"))
             {
                 var files = string.Join(",", perFile.Select(kv =>
-                    Json.Object(("file", kv.Key), ("findings", SecretScanner.ToJson(kv.Value)))));
-                Console.WriteLine(Json.Object(("files", $"[{files}]"), ("count", printed)));
+                    Json.Object(
+                        ("file", kv.Key),
+                        ("findings", Json.Raw(SecretScanner.ToJson(kv.Value))))));
+                Console.WriteLine(Json.Object(
+                    ("files", Json.Raw($"[{files}]")),
+                    ("count", printed)));
             }
             else if (IsQuiet(options))
             {
@@ -1030,8 +1033,13 @@ internal static class Program
 }
 
 /// <summary>Minimal JSON output helpers for machine-readable CLI results.</summary>
+internal readonly record struct RawJson(string Json);
+
 internal static class Json
 {
+    /// <summary>Wraps already-serialized JSON so it is emitted verbatim, not quoted.</summary>
+    public static RawJson Raw(string json) => new(json);
+
     public static string Object(params (string Key, object? Value)[] properties)
     {
         var parts = properties.Select(p => $"\"{Escape(p.Key)}\":{Value(p.Value)}");
@@ -1040,6 +1048,7 @@ internal static class Json
 
     public static string Value(object? value) => value switch
     {
+        RawJson raw => raw.Json,
         null => "null",
         string text => $"\"{Escape(text)}\"",
         bool b => b ? "true" : "false",

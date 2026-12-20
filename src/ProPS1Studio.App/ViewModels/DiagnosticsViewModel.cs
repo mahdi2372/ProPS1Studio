@@ -180,7 +180,7 @@ public sealed class DiagnosticsViewModel : ObservableObject, INavigable
             return;
         }
 
-        var lines = new[]
+        var lines = new List<string>
         {
             $"Generated: {report.GeneratedAt:O}",
             $"OS: {report.OsDisplayVersion} ({report.OsProduct}, build {report.OsBuild})",
@@ -193,7 +193,7 @@ public sealed class DiagnosticsViewModel : ObservableObject, INavigable
         };
         foreach (var note in report.Notes)
         {
-            lines = lines.Append($"Note: {note}");
+            lines.Add($"Note: {note}");
         }
 
         try

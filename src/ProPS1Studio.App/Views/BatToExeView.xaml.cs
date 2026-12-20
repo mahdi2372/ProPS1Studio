@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using System.Windows.DragDrop;
 
 namespace ProPS1Studio.App.Views;
 
@@ -31,9 +30,17 @@ public partial class BatToExeView
         DropOverlay.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private static List<string> GetDroppedFiles(IDataObject data)
+    {
+        return data.GetDataPresent(DataFormats.FileDrop) &&
+               data.GetData(DataFormats.FileDrop) is string[] files
+            ? files.ToList()
+            : new List<string>();
+    }
+
     private static bool HasAcceptableFiles(DragEventArgs e)
     {
-        return e.Data.GetDataAsFileDropList()
+        return GetDroppedFiles(e.Data)
             .Any(path => path.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) ||
                          path.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase));
     }
@@ -70,7 +77,7 @@ public partial class BatToExeView
         e.Handled = true;
         SetDropActive(false);
 
-        var path = e.Data.GetDataAsFileDropList()
+        var path = GetDroppedFiles(e.Data)
             .FirstOrDefault(p => p.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) ||
                                  p.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase));
         if (path is null || DataContext is not ProPS1Studio.App.ViewModels.BatToExeViewModel vm)

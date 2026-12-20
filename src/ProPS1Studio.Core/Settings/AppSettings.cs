@@ -215,6 +215,7 @@ public sealed class SettingsStore
 
         settings.ExtraSecretPatterns ??= new List<string>();
         settings.RecentConversions ??= new List<RecentConversion>();
+        settings.Presets ??= new List<ConversionPreset>();
     }
 }
 

@@ -331,15 +331,16 @@
                                 CornerRadius="9"
                                 VerticalAlignment="Top"
                                 Margin="0,0,12,0">
-                            <Border.Background>
-                                <LinearGradientBrush x:Key="SuccessGradB2E" StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FF3ECF8E" Offset="0" />
-                                    <GradientStop Color="#FF2EA46E" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
                             <Border.Style>
                                 <Style TargetType="{x:Type Border}">
-                                    <Setter Property="Background" Value="{StaticResource SuccessGradB2E}" />
+                                    <Setter Property="Background">
+                                        <Setter.Value>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#FF3ECF8E" Offset="0" />
+                                                <GradientStop Color="#FF2EA46E" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Setter.Value>
+                                    </Setter>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding LastSuccess}" Value="False">
                                             <Setter Property="Background">

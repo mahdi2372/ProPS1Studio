@@ -20,7 +20,10 @@ public sealed partial class CertificatePickerWindow : Window
 
         try
         {
-            using var store = new X509Store(location + "\\My", StorePermissions.Read);
+            var storeLocation = string.Equals(location, "LocalMachine", StringComparison.OrdinalIgnoreCase)
+                ? StoreLocation.LocalMachine
+                : StoreLocation.CurrentUser;
+            using var store = new X509Store(StoreName.My, storeLocation);
             store.Open(OpenFlags.ReadOnly);
             foreach (var cert in store.Certificates.OfType<X509Certificate2>().OrderByDescending(c => c.NotAfter))
             {

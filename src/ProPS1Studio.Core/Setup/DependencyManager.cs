@@ -129,6 +129,25 @@ public sealed class Ps2exeInstaller : IPs2exeInstaller
         _probe = probe;
     }
 
+    /// <summary>Accepts only plain module version strings (digits, dots, hyphens, letters).</summary>
+    private static bool IsValidVersion(string value)
+    {
+        if (value.Length is 0 or > 32 || !char.IsAsciiDigit(value[0]))
+        {
+            return false;
+        }
+
+        foreach (var ch in value)
+        {
+            if (!char.IsAsciiDigit(ch) && !char.IsAsciiLetter(ch) && ch != '.' && ch != '-')
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public async Task<ToolInstallResult> InstallAsync(IProgress<string>? progress = null, CancellationToken cancellationToken = default)
     {
         const string source = nameof(Ps2exeInstaller);
@@ -136,6 +155,18 @@ public sealed class Ps2exeInstaller : IPs2exeInstaller
         if (string.IsNullOrWhiteSpace(requiredVersion))
         {
             requiredVersion = DefaultRequiredVersion;
+        }
+        else if (!IsValidVersion(requiredVersion.Trim()))
+        {
+            // The value is interpolated into the install script; reject anything that is not a
+            // plain module version so an environment variable cannot inject PowerShell code.
+            _logger.Write(LogLevel.Warn, source,
+                $"Ignoring invalid PROPS_PS2EXE_VERSION '{requiredVersion}'; using {DefaultRequiredVersion}.");
+            requiredVersion = DefaultRequiredVersion;
+        }
+        else
+        {
+            requiredVersion = requiredVersion.Trim();
         }
 
         progress?.Report($"Installing ps2exe {requiredVersion} from the PowerShell Gallery (CurrentUser scope)...");

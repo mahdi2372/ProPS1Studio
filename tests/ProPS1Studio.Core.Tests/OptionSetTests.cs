@@ -40,7 +40,33 @@ public class OptionSetTests
     public void Parse_ShortValueOption()
     {
         var set = OptionSet.Parse(new[] { "script.ps1", "-o", "out.exe" });
-        Assert.That(set.GetString("o"), Is.EqualTo("out.exe"));
+        Assert.That(set.GetString("output"), Is.EqualTo("out.exe"));
+    }
+
+    [Test]
+    public void Parse_ShortBooleanAliases()
+    {
+        var set = OptionSet.Parse(new[] { "script.ps1", "-v", "-q" });
+        Assert.That(set.GetBool("verbose"), Is.True);
+        Assert.That(set.GetBool("quiet"), Is.True);
+    }
+
+    [Test]
+    public void GetBoolOrDefault_NegationFlagBeforePositional()
+    {
+        var set = OptionSet.Parse(new[] { "--no-encrypt", "script.ps1" });
+        Assert.That(set.GetBoolOrDefault("encrypt", true), Is.False);
+        Assert.That(set.Positionals, Is.EqualTo(new[] { "script.ps1" }));
+    }
+
+    [Test]
+    public void GetBoolOrDefault_ExplicitNegationValue()
+    {
+        var on = OptionSet.Parse(new[] { "script.ps1", "--no-encrypt=1" });
+        var off = OptionSet.Parse(new[] { "script.ps1", "--no-encrypt=0" });
+
+        Assert.That(on.GetBoolOrDefault("encrypt", true), Is.False);
+        Assert.That(off.GetBoolOrDefault("encrypt", true), Is.True);
     }
 
     [Test]
@@ -106,6 +132,15 @@ public class OptionSetTests
     {
         var set = OptionSet.Parse(new[] { "-" });
         Assert.That(set.Positionals, Is.EqualTo(new[] { "-" }));
+    }
+
+    [Test]
+    public void Parse_BooleanFlagBeforePositional_DoesNotSwallowIt()
+    {
+        var set = OptionSet.Parse(new[] { "convert", "--force", "script.ps1", "--encrypt" });
+        Assert.That(set.GetBool("force"), Is.True);
+        Assert.That(set.GetBool("encrypt"), Is.True);
+        Assert.That(set.Positionals, Is.EqualTo(new[] { "convert", "script.ps1" }));
     }
 
     [Test]

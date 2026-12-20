@@ -94,10 +94,12 @@ public class ConversionEngineTests
     [Test]
     public async Task ConvertAsync_UnsupportedIcon_IsDroppedAndWarned()
     {
-        var capability = FullCapability();
-        capability.Parameters = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        var capability = FullCapability() with
         {
-            "inputFile", "outputFile", "requireAdmin", "noConsole",
+            Parameters = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "inputFile", "outputFile", "requireAdmin", "noConsole",
+            },
         }; // no iconFile
 
         var runner = new FakeProcessRunner().ProducesPeFromScript();

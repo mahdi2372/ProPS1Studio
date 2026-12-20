@@ -20,6 +20,15 @@ public sealed class OptionSet
     private readonly List<string> _positionals = new();
     private bool _endOfOptions;
 
+    /// <summary>Options that take a value; every other long option is treated as a boolean
+    /// flag so `--force script.ps1` does not swallow the positional file path.</summary>
+    private static readonly HashSet<string> ValueOptions = new(StringComparer.Ordinal)
+    {
+        "output", "icon", "title", "description", "company", "product", "version",
+        "timeout", "watch-interval", "sign-pfx", "sign-thumbprint", "sign-store",
+        "sign-description", "extra-pattern",
+    };
+
     public IReadOnlyList<string> Positionals => _positionals;
 
     public static OptionSet Parse(string[] args)
@@ -53,7 +62,20 @@ public sealed class OptionSet
                 name = name[..eq];
             }
 
-            if (value is null && i + 1 < args.Length && !args[i + 1].StartsWith('-'))
+            name = name switch
+            {
+                "o" => "output",
+                "v" => "verbose",
+                "q" => "quiet",
+                _ => name,
+            };
+
+            // Negation flags (--no-foo) are boolean and never take the next token as their
+            // value; value options consume the following token, all other flags do not.
+            if (value is null &&
+                ValueOptions.Contains(name) &&
+                i + 1 < args.Length &&
+                !args[i + 1].StartsWith('-'))
             {
                 value = args[++i];
             }
@@ -87,18 +109,32 @@ public sealed class OptionSet
     /// <summary>--flag forces true, --no-flag forces false, otherwise the fallback.</summary>
     public bool GetBoolOrDefault(string name, bool fallback)
     {
+        if (_values.TryGetValue(name, out var values))
+        {
+            return values.Any(IsTruthy);
+        }
+
         if (_flags.Contains(name))
         {
             return true;
         }
 
-        if (_values.TryGetValue("no-" + name, out var list))
+        if (_flags.Contains("no-" + name))
         {
-            return !list.Any(v => v is "1" or "true" or "yes");
+            return false;
+        }
+
+        if (_values.TryGetValue("no-" + name, out var negated))
+        {
+            // --no-flag=1/true/yes forces false; --no-flag=0/false turns the negation off.
+            return !negated.Any(IsTruthy);
         }
 
         return fallback;
     }
+
+    private static bool IsTruthy(string value) =>
+        value is "1" or "true" or "yes";
 
     public string? GetString(string name) =>
         _values.TryGetValue(name, out var list) && list.Count > 0 ? list[0] : null;

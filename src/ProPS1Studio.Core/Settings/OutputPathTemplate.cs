@@ -2,7 +2,8 @@ namespace ProPS1Studio.Core.Settings;
 
 /// <summary>Expands the output-path template into a concrete file name.
 /// Tokens: {name} input file name, {ext} input extension, {date} yyyyMMdd, {time} HHmmss.
-/// An empty or malformed template falls back to "{name}.exe".</summary>
+/// An empty or malformed template falls back to "{name}.exe". Relative results are placed
+/// next to the input file, matching the previous Path.ChangeExtension behavior.</summary>
 public static class OutputPathTemplate
 {
     public const string Default = "{name}.exe";
@@ -26,14 +27,19 @@ public static class OutputPathTemplate
             .Replace("{name}", name)
             .Replace("{ext}", ext.TrimStart('.'))
             .Replace("{date}", DateTime.Now.ToString("yyyyMMdd"))
-            .Replace("{time}", DateTime.Now.ToString("HHmmss"));
+            .Replace("{time}", DateTime.Now.ToString("HHmmss"))
+            .Trim();
 
-        // No {name} token: append the name so the output is never an empty file name.
-        if (!effective.Contains("{name}") && !expanded.EndsWith(name, StringComparison.Ordinal))
+        // An empty expansion would otherwise produce an invalid path such as a bare directory.
+        if (string.IsNullOrWhiteSpace(expanded))
         {
-            expanded = string.IsNullOrWhiteSpace(expanded)
-                ? name + ".exe"
-                : expanded + "-" + name;
+            expanded = name + ".exe";
+        }
+
+        var directory = Path.GetDirectoryName(inputPath);
+        if (!string.IsNullOrWhiteSpace(directory) && !Path.IsPathRooted(expanded))
+        {
+            expanded = Path.Combine(directory, expanded);
         }
 
         return expanded;
